@@ -1,6 +1,6 @@
 #include "DropFinder.hpp"
 
-Drop DropFinder::findDrop(const LVM &lvm)
+Drop DropFinder::findDrop(const LVM &lvm, bool debug)
 {
     // Extraer time, sensor1, sensor2, y used en vectores
     std::vector<double> time, sensor1, sensor2;
@@ -14,7 +14,7 @@ Drop DropFinder::findDrop(const LVM &lvm)
         used.push_back(row.used);
     }
 
-    Drop drop = getDrop(sensor1, sensor2, used);
+    Drop drop = getDrop(sensor1, sensor2, used, debug);
 
     if (!drop.valid)
     {
@@ -41,21 +41,25 @@ Drop DropFinder::findDrop(const LVM &lvm)
     // data original comenzo la gota
     drop.computeStats();
 
+    if(debug) {
+        std::cout << "Drop: " << drop.valid << " " << drop.u1 << " " << drop.u2 << " " << drop.c1 << " " << drop.c2 <<  " " << drop.valid << std::endl;
+    }
+
     return drop;
 }
 
 Drop DropFinder::getDrop(const std::vector<double> &sensor1,
                          const std::vector<double> &sensor2,
-                         const std::vector<int> &used)
+                         const std::vector<int> &used, bool debug)
 {
     std::pair<int, int> positiveCriticals = {-1, -1};
     std::pair<int, int> negativeCriticals = {-1, -1};
     double umbralp = 0.0, umbraln = 0.0;
 
     getBestCandidateDrop(sensor1, sensor2, used, true, positiveCriticals,
-                         umbralp);
+                         umbralp, debug);
     getBestCandidateDrop(sensor1, sensor2, used, false, negativeCriticals,
-                         umbraln);
+                         umbraln, debug);
 
     std::pair<int, int> criticals =
         umbralp != 0 && (umbraln == 0 || std::abs(umbralp) > std::abs(umbraln))
@@ -77,12 +81,15 @@ void DropFinder::getBestCandidateDrop(const std::vector<double> &sensor1,
                                       const std::vector<int> &used,
                                       bool isPositive,
                                       std::pair<int, int> &criticals,
-                                      double &umbral)
+                                      double &umbral, bool debug)
 {
     criticals = {-1, -1};
     umbral = 0.0;
 
     int maxIndex = sensor1.size() - DROP_SIZE;
+    if(debug) {
+        std::cout << "Max index: " << maxIndex << std::endl;
+    }
     std::vector<double> sensor1Values(sensor1.size() - 1, 0.0);
     std::vector<double> sensor2Values(sensor1.size() - 1, 0.0);
 
@@ -126,9 +133,17 @@ void DropFinder::getBestCandidateDrop(const std::vector<double> &sensor1,
             if (!isPositive && value > 0)
                 continue;
 
+            if (debug)
+            {
+                std::cout << "Current Value: " << value << " " << i << " " << sensor1Values[i] << " " << sensor2Value.first << std::endl;
+            }
+
             if (MINIMUM_THRESHOLD < std::abs(value) &&
                 std::abs(umbral) < std::abs(value))
             {
+                if(debug) {
+                    std::cout << "Value: " << value << " " << i << " " << sensor1Values[i] << " " << sensor2Value.first << std::endl;
+                }
                 umbral = value;
                 criticals = {i, sensor2Value.second};
             }

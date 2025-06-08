@@ -83,26 +83,32 @@ int Drop::satisfiesBasicFilters()
 {
     if (std::abs(this->q2) < MINIMUM_CHARGE)
     {
+        std::cout << "Drop doesnt satisfy q2" << std::endl;
         return this->valid = 0;
     }
     if (std::abs(this->q1) < MINIMUM_CHARGE)
     {
+        std::cout << this->u1 << " " << this->u2 << " " << this->p1 << " " << this->p2 << std::endl;
+        std::cout << "Drop doesnt satisfy q1 " << this->q1 << std::endl;
         return this->valid = 0;
     }
     // minima diferencia entre picos (velocidad maxima de 11.4 m/s)
     if (this->p1 > this->p2 - NN / 4)
     {
+        std::cout << "Drop doesnt satisfy p1 > p2 - NN / 4" << std::endl;
         return this->valid = 0;
     }
 
     // no pueden ser de diferente signo
     if (this->q1 > 0 && this->q2 < 0)
     {
+        std::cout << "Drop doesnt satisfy q1 > 0 && q2 < 0" << std::endl;
         return this->valid = 0;
     }
     // no pueden ser de diferente signo
     if (this->q1 < 0 && this->q2 > 0)
     {
+        std::cout << "Drop doesnt satisfy q1 < 0 && q2 > 0" << std::endl;
         return this->valid = 0;
     }
 
