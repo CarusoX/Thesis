@@ -16,6 +16,7 @@ public:
     double q;        // carga promedio
     double v;        // velocidad
     double d;        // diametro
+    int recorte;
     std::vector<double> sensor1, sensor2; // datos de los sensores
     std::vector<double> integralSensor1,
         integralSensor2;        // integral de los sensores
@@ -42,6 +43,10 @@ public:
 
     int size() const;
 
+    int findSensor1MiddlePoint();
+
+    int findSensor2TippingPoint();
+
     void computeStats();
 
     double penalty() const;
@@ -52,10 +57,6 @@ public:
                      bool withoutIndividualPenalties = false);
 
 private:
-    int findSensor1MiddlePoint();
-
-    int findSensor2TippingPoint();
-
     void computeIntegral();
 
     void computeRingCharge();

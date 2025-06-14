@@ -3,7 +3,6 @@
 #include "LVM.hpp"
 #include "constants.hpp"
 #include "file.hpp"
-#include "normalizer.hpp"
 #include "utils.hpp"
 #include "cli.hpp"
 
@@ -16,9 +15,9 @@ void processLine(LVM &lvm, std::string line, size_t &gotas,
     DropFinder dropFinder;
     lvm.addSensorData(line); // Agrega datos al buffer
     total_size++;
-    uint bad_line = 6273227;
+    uint bad_line = uint(-1);
 
-    if (lvm.size() == DROP_SIZE * 2)
+    if (lvm.size() == 2 * NN + DROP_SIZE)
     {
         if (lvm.totalUsed != 0)
         {
@@ -28,15 +27,22 @@ void processLine(LVM &lvm, std::string line, size_t &gotas,
         Drop drop;
         do
         {
-            drop = dropFinder.findDrop(lvm, total_size==bad_line);
-            if (!drop.valid)
-            {
+            drop = dropFinder.findDrop(lvm, total_size >= bad_line - 400);
+
+            if(drop.size() == 0) {
+                // Si no encontramos gota, terminar la busqueda
                 break;
             }
-            // Marcar la data de la gota como usada
+
+            // Marcar la data de la gota como usada, por mas que no sea valida
             lvm.setUsed(drop.u1, drop.u1 + drop.size() - 1);
 
-            std::cout << drop.u1 + total_size - 2 * DROP_SIZE + 1 << std::endl;
+            if(!drop.valid) {
+                // Si la gota no es valida, continuar la busqueda sin esa seccion
+                continue;
+            }
+
+            std::cout << drop.u1 + total_size - 2 * NN - DROP_SIZE + 1 << " " << drop.size() << " " << drop.recorte << std::endl;
 
             // Darle un ID a la gota
             drop.id = ++gotas;
@@ -48,14 +54,17 @@ void processLine(LVM &lvm, std::string line, size_t &gotas,
             // drop.debug();
         } while (true);
 
-        if(total_size == bad_line) {
+        if(total_size >= bad_line - 400) {
             // for(auto row : lvm) {
             //     std::cout << std::fixed << std::setprecision(10) << row.time << " " << row.sensor1 << " " << row.sensor2 << std::endl;
             // }
+            for(uint i = 0; i < drop.size(); i++) {
+                std::cout << std::fixed << std::setprecision(10) << drop.time[i] << " " << drop.sensor1[i] << " " << drop.sensor2[i] << std::endl;
+            }
             exit(0);
         }
 
-        lvm.setUsed(0, DROP_SIZE - 1);
+        lvm.setUsed(0, NN - 1);
     }
 }
 
@@ -68,7 +77,10 @@ void perform(const std::string &filePath, const std::string &outPath)
     size_t totalLines = utils::countLines(filePath);
     // cli.startProgress("process", "Processing data", totalLines);
 
-    LVM lvm(2 * DROP_SIZE);
+    // NN puntos donde puede empezar la gota
+    // NN puntos donde buscar el critico del sensor 1
+    // DROP_SIZE puntos donde termina la gota
+    LVM lvm(2 * NN + DROP_SIZE);
     size_t gotas = 0;
     std::string line;
     size_t currentLine = 0;

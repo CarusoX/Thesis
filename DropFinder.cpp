@@ -1,4 +1,5 @@
 #include "DropFinder.hpp"
+#include "constants.hpp"
 
 Drop DropFinder::findDrop(const LVM &lvm, bool debug)
 {
@@ -24,8 +25,7 @@ Drop DropFinder::findDrop(const LVM &lvm, bool debug)
     std::tie(drop.u1, drop.u2) = findStartingPoints(
         sensor1, sensor2, {drop.c1, drop.c2}, drop.isPositive);
 
-    // Recorte de la gota
-    // TODO: Recortar mejor
+    // Recorte maximo de la gota (4*NN)
     for (int i = 0; i < DROP_SIZE; i++)
     {
         drop.time.push_back(time[drop.u1 + i]);
@@ -33,16 +33,46 @@ Drop DropFinder::findDrop(const LVM &lvm, bool debug)
         drop.sensor2.push_back(sensor2[drop.u1 + i]);
     }
 
+    drop.findSensor1MiddlePoint();
+    drop.findSensor2TippingPoint();
+
+    // Ahora ajustamos el corte de la gota
+    size_t drop_size = DROP_SIZE;
+    if(drop.p2 + NN / 2 < 3 * NN / 2) {
+        // Caso en que el segundo pulso es muy angosto
+        // se toma como minimo 3*NN/2 despues del inicio del primer pulso
+        drop_size = 3 * NN / 2;
+        drop.recorte = 0;
+    } else if(drop.p2 + NN / 2 <= 4 * NN) {
+        // Caso en que el segundo pulso es muy ancho
+        // se toman p2+NN/2 despues del inicio del segundo pulso
+        drop_size = drop.p2 + NN / 2;
+        drop.recorte = 1;
+    } else {
+        // Caso intermedio,se toma como maximo 4*nn
+        // despues del inicio primer pulso
+        drop_size = 4*NN;
+        drop.recorte = 2;
+    }
+    drop_size = std::min(drop_size, size_t(2.25*drop.p1));
+    drop.recorte = drop_size;
+
+    drop.time.resize(std::min(drop_size, size_t(DROP_SIZE)));
+    drop.sensor1.resize(std::min(drop_size, size_t(DROP_SIZE)));
+    drop.sensor2.resize(std::min(drop_size, size_t(DROP_SIZE)));
+
     // Como recortamos la gota, u1 es 0 ahora -> ajustamos las posiciones
     drop.c1 -= drop.u1;
     drop.c2 -= drop.u1;
     drop.u2 -= drop.u1;
+    drop.p1 = std::min(drop.p1, drop.size() - 1);
+    drop.p2 = std::min(drop.p2, drop.size() - 1);
     // IMPORTANTE: NO AJUSTAMOS U1 simplemente para saber en que indice de la
     // data original comenzo la gota
     drop.computeStats();
 
     if(debug) {
-        std::cout << "Drop: " << drop.valid << " " << drop.u1 << " " << drop.u2 << " " << drop.c1 << " " << drop.c2 <<  " " << drop.valid << std::endl;
+        drop.debug();
     }
 
     return drop;
@@ -87,6 +117,7 @@ void DropFinder::getBestCandidateDrop(const std::vector<double> &sensor1,
     umbral = 0.0;
 
     int maxIndex = sensor1.size() - DROP_SIZE;
+    int minIndex = NN;
     if(debug) {
         std::cout << "Max index: " << maxIndex << std::endl;
     }
@@ -112,7 +143,7 @@ void DropFinder::getBestCandidateDrop(const std::vector<double> &sensor1,
 
     MaxMinQueue maxMinQueue;
 
-    for (int i = sensor1.size() - 2; i >= 0; --i)
+    for (int i = sensor1.size() - 2; i >= minIndex; --i)
     {
         maxMinQueue.push({sensor2Values[i], i});
         if (maxMinQueue.size() > NN)
@@ -133,17 +164,17 @@ void DropFinder::getBestCandidateDrop(const std::vector<double> &sensor1,
             if (!isPositive && value > 0)
                 continue;
 
-            if (debug)
-            {
-                std::cout << "Current Value: " << value << " " << i << " " << sensor1Values[i] << " " << sensor2Value.first << std::endl;
-            }
+            // if (debug)
+            // {
+            //     std::cout << "Current Value: " << value << " " << i << " " << sensor1Values[i] << " " << sensor2Value.first << std::endl;
+            // }
 
-            if (MINIMUM_THRESHOLD < std::abs(value) &&
-                std::abs(umbral) < std::abs(value))
+            if (MINIMUM_THRESHOLD <= std::abs(value) &&
+                std::abs(umbral) <= std::abs(value))
             {
-                if(debug) {
-                    std::cout << "Value: " << value << " " << i << " " << sensor1Values[i] << " " << sensor2Value.first << std::endl;
-                }
+                // if(debug) {
+                //     std::cout << "Value: " << value << " " << i << " " << sensor1Values[i] << " " << sensor2Value.first << std::endl;
+                // }
                 umbral = value;
                 criticals = {i, sensor2Value.second};
             }

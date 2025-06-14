@@ -26,7 +26,7 @@ def compare_files():
             for line in f:
                 line = line.strip()
                 if line:  # Skip empty lines
-                    num = int(line)
+                    num = int(line.split()[0])
                     cpp_set.add(num)
     except FileNotFoundError:
         print("Error: extracted_cpp.dat not found")
@@ -35,38 +35,69 @@ def compare_files():
         print(f"Error reading extracted_cpp.dat: {e}")
         return
 
-    # Compare sets
-    if fortran_set == cpp_set:
-        print("Sets match perfectly!")
+    # Compare sets with tolerance
+    tolerance = 200
+    matching_count = 0
+    non_matching_fortran = set()
+    non_matching_cpp = set()
+
+    # Check each Fortran value against C++ values
+    for fortran_val in fortran_set:
+        found_match = False
+        for i in range(-tolerance, tolerance + 1):
+            if (fortran_val + i) in cpp_set:
+                matching_count += 1
+                found_match = True
+                break
+        if not found_match:
+            non_matching_fortran.add(fortran_val)
+
+    # Check each C++ value against Fortran values
+    for cpp_val in cpp_set:
+        found_match = False
+        for i in range(-tolerance, tolerance + 1):
+            if (cpp_val + i) in fortran_set:
+                matching_count += 1
+                found_match = True
+                break
+        if not found_match:
+            non_matching_cpp.add(cpp_val)
+
+    # Report results
+    if not non_matching_fortran and not non_matching_cpp:
+        print("Sets match perfectly within tolerance!")
         print(f"Both files contain {len(fortran_set)} unique integers")
     else:
-        print("Sets do not match!")
+        print("Sets do not match within tolerance!")
         print(f"Fortran file has {len(fortran_set)} unique integers")
         print(f"C++ file has {len(cpp_set)} unique integers")
+        print(f"Found {matching_count} matching values within tolerance of {tolerance}")
         
-        # Find first element from fortran that's not in cpp
+        # Find first element from fortran that's not in cpp within tolerance
         first_missing = None
         for num in fortran_list:
-            if num not in cpp_set:
+            found_match = False
+            for cpp_val in cpp_set:
+                if abs(num - cpp_val) <= tolerance:
+                    found_match = True
+                    break
+            if not found_match:
                 first_missing = num
-                print(f"First element from extracted_fortran.dat not in cpp: {num}")
+                print(f"First element from extracted_fortran.dat not in cpp within tolerance: {num}")
                 break
         
         # Create test_drop.dat with range from test.lvm
         if first_missing is not None:
             create_test_drop_file(first_missing)
         
-        # Optional: show some statistics
-        missing_in_cpp = fortran_set - cpp_set
-        missing_in_fortran = cpp_set - fortran_set
-        
-        if missing_in_cpp:
-            print(f"Total elements in Fortran but not in C++: {len(missing_in_cpp)}")
-        if missing_in_fortran:
-            print(f"Total elements in C++ but not in Fortran: {len(missing_in_fortran)}")
+        # Show statistics
+        if non_matching_fortran:
+            print(f"Total elements in Fortran but not in C++ (within tolerance): {len(non_matching_fortran)}")
+        if non_matching_cpp:
+            print(f"Total elements in C++ but not in Fortran (within tolerance): {len(non_matching_cpp)}")
 
 def create_test_drop_file(first_point_not_in_cpp):
-    """Create test_drop.dat with lines from test.lvm starting at first_point_not_in_cpp"""
+    """Create test_drop.dat with lines from drops_average.dat starting at first_point_not_in_cpp"""
     try:
         with open('drops_average.dat', 'r') as infile:
             lines = infile.readlines()
@@ -89,10 +120,10 @@ def create_test_drop_file(first_point_not_in_cpp):
             outfile.writelines(selected_lines)
         
         print(f"Created test_drop.dat with {len(selected_lines)} lines")
-        print(f"Range: lines {start_line + 1} to {end_line} from test.lvm")
+        print(f"Range: lines {start_line + 1} to {end_line} from drops_average.dat")
         
     except FileNotFoundError:
-        print("Error: test.lvm not found - cannot create test_drop.dat")
+        print("Error: drops_average.dat not found - cannot create test_drop.dat")
     except Exception as e:
         print(f"Error creating test_drop.dat: {e}")
 

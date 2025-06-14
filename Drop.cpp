@@ -30,7 +30,7 @@ int Drop::findSensor2TippingPoint()
     { return this->isPositive ? x < y : x > y; };
 
     double integral = 0;
-    for (int i = this->u2; i < this->size(); i++)
+    for (int i = this->u2 - this->u1; i < this->size(); i++)
     {
         integral = integral - this->sensor2[i];
         if (compare(integral, this->isPositive ? -0.1 : 0.1))
@@ -70,6 +70,7 @@ void Drop::computeRingCharge()
 
 void Drop::computeDishCharge()
 {
+    // std::cout << "p2: " << this->p2 << " " << this->integralSensor2[this->p2] << std::endl;
     this->q2 =
         INTEGRATION_FACTOR / DATA_PER_SECOND * this->integralSensor2[this->p2];
 }
@@ -83,32 +84,32 @@ int Drop::satisfiesBasicFilters()
 {
     if (std::abs(this->q2) < MINIMUM_CHARGE)
     {
-        std::cout << "Drop doesnt satisfy q2" << std::endl;
+        // std::cout << "Drop doesnt satisfy q2" << std::endl;
         return this->valid = 0;
     }
     if (std::abs(this->q1) < MINIMUM_CHARGE)
     {
-        std::cout << this->u1 << " " << this->u2 << " " << this->p1 << " " << this->p2 << std::endl;
-        std::cout << "Drop doesnt satisfy q1 " << this->q1 << std::endl;
+        // std::cout << this->u1 << " " << this->u2 << " " << this->p1 << " " << this->p2 << std::endl;
+        // std::cout << "Drop doesnt satisfy q1 " << this->q1 << std::endl;
         return this->valid = 0;
     }
     // minima diferencia entre picos (velocidad maxima de 11.4 m/s)
     if (this->p1 > this->p2 - NN / 4)
     {
-        std::cout << "Drop doesnt satisfy p1 > p2 - NN / 4" << std::endl;
+        // std::cout << "Drop doesnt satisfy p1 > p2 - NN / 4" << std::endl;
         return this->valid = 0;
     }
 
     // no pueden ser de diferente signo
     if (this->q1 > 0 && this->q2 < 0)
     {
-        std::cout << "Drop doesnt satisfy q1 > 0 && q2 < 0" << std::endl;
+        // std::cout << "Drop doesnt satisfy q1 > 0 && q2 < 0" << std::endl;
         return this->valid = 0;
     }
     // no pueden ser de diferente signo
     if (this->q1 < 0 && this->q2 > 0)
     {
-        std::cout << "Drop doesnt satisfy q1 < 0 && q2 > 0" << std::endl;
+        // std::cout << "Drop doesnt satisfy q1 < 0 && q2 > 0" << std::endl;
         return this->valid = 0;
     }
 
@@ -273,14 +274,13 @@ void Drop::debug() const
     std::cout << "  widthDiffPenalty: " << widthDiffPenalty << std::endl;
     std::cout << "  noisePropPenalty: " << noisePropPenalty << std::endl;
     std::cout << "  penalty: " << this->penalty() << std::endl;
+    std::cout << "  valid: " << valid << std::endl;
 }
 
 int Drop::size() const { return sensor1.size(); }
 
 void Drop::computeStats()
 {
-    this->findSensor1MiddlePoint();         // p1
-    this->findSensor2TippingPoint();        // p2
     this->computeIntegral();                // integrals
     this->computeRingCharge();              // q1
     this->computeDishCharge();              // q2
