@@ -3,7 +3,6 @@
 #include "LVM.hpp"
 #include "constants.hpp"
 #include "file.hpp"
-#include "normalizer.hpp"
 #include "utils.hpp"
 #include "cli.hpp"
 
@@ -12,10 +11,11 @@ void processLine(LVM &lvm, std::string line, size_t &gotas,
 {
     DropFinder dropFinder;
     lvm.addSensorData(line); // Agrega datos al buffer
-    if (lvm.size() == DROP_SIZE * 2)
+    if (lvm.size() == NN + 2 * DROP_SIZE)
     {
-        if (lvm.totalUsed != 0)
+        if (lvm.totalUsed > NN)
         {
+            // Solamente dejamos que esten usados los primeros NN puntos
             return;
         }
 
@@ -23,8 +23,9 @@ void processLine(LVM &lvm, std::string line, size_t &gotas,
         do
         {
             drop = dropFinder.findDrop(lvm);
-            if (!drop.valid)
-            {
+
+            if(!drop.valid) {
+                // Si no encontramos gota, terminar la busqueda
                 break;
             }
             // Marcar la data de la gota como usada
@@ -40,7 +41,7 @@ void processLine(LVM &lvm, std::string line, size_t &gotas,
             // drop.debug();
         } while (true);
 
-        lvm.setUsed(0, DROP_SIZE - 1);
+        lvm.setUsed(0, NN + DROP_SIZE - 1);
     }
 }
 
@@ -53,7 +54,10 @@ void perform(const std::string &filePath, const std::string &outPath)
     size_t totalLines = utils::countLines(filePath);
     cli.startProgress("process", "Processing data", totalLines);
 
-    LVM lvm(2 * DROP_SIZE);
+    // NN puntos donde puede empezar la gota
+    // DROP_SIZE puntos donde buscar el critico del sensor 1
+    // DROP_SIZE puntos donde termina la gota
+    LVM lvm(NN + 2 * DROP_SIZE);
     size_t gotas = 0;
     std::string line;
     size_t currentLine = 0;
