@@ -46,6 +46,12 @@ public:
      */
     Drop findDrop(const LVM &lvm);
 
+    LVM dropData;
+    int dropC1, dropC2, dropU1Original;
+
+    DropFinder(): dropData(size_t(-1)), dropC1(0), dropC2(0), dropU1Original(0) {
+    }
+
 private:
     /**
      * @brief Identifies the best drop candidate from sensor data

@@ -23,6 +23,16 @@
 #include "file.hpp"
 #include "cli.hpp"
 
+int sign(double x) {
+  if(x > 0) {
+    return 1;
+  } else if(x < 0) {
+    return -1;
+  } else {
+    return 0;
+  }
+}
+
 /**
  * @brief Reads sensor data from a file and loads it into the LVM buffer
  * 
@@ -172,6 +182,7 @@ void find_drops(LVM &lvm, CLI &cli, LVM &findLvm, std::ofstream &outFile) {
   cli.startProgress("find_drops", "Finding drops", lvm.size());
   DropFinder dropFinder;
   size_t gotas = 0; // Counter for detected drops
+  size_t counter = 0;
   
   for(size_t i = 0; i < lvm.size(); i++) {
     // Add current data point to the sliding window
@@ -184,6 +195,8 @@ void find_drops(LVM &lvm, CLI &cli, LVM &findLvm, std::ofstream &outFile) {
       if(findLvm.totalUsed > NN) {
         continue;
       }
+
+      dropFinder.dropC1 = 0;
       
       Drop drop;
       do {
@@ -196,10 +209,32 @@ void find_drops(LVM &lvm, CLI &cli, LVM &findLvm, std::ofstream &outFile) {
         }
         
         if(!drop.valid) {
+          dropFinder.dropC1 = drop.c1;
+          dropFinder.dropC2 = drop.c2;
+          dropFinder.dropU1Original = drop.u1Original;
           // Drop found but failed validation - mark peaks as used to avoid re-detection
           findLvm.setUsed(drop.u1Original + drop.c1, drop.u1Original + drop.c1 + 1);
           findLvm.setUsed(drop.u1Original + drop.c2, drop.u1Original + drop.c2 + 1);
           continue;
+        }
+
+        int c1_bad = dropFinder.dropC1 + dropFinder.dropU1Original;
+        int c2_bad = dropFinder.dropC2 + dropFinder.dropU1Original;
+
+        if(dropFinder.dropC1 > 0 && counter++ < 20 && sign(findLvm[c1_bad].sensor1) == sign(findLvm[c2_bad].sensor2) && sign(findLvm[c1_bad].sensor1) == sign(findLvm[drop.c1+drop.u1Original].sensor1)) {
+          std::ofstream file("drop_invalid.dat", std::ios::app);
+            file << std::fixed << std::setprecision(6);
+            if (file.is_open())
+            {
+                // Write all lvm data (time, sensor1, sensor2 columns)
+                for (const auto &row : findLvm)
+                {
+                    file << row.time << " " << row.sensor1 << " " << row.sensor2 << "\n";
+                }
+                // Add separator between drops
+                file << "--- " << dropFinder.dropC1 + dropFinder.dropU1Original << " " << dropFinder.dropC2 + dropFinder.dropU1Original << "\n";
+                file.close();
+            }
         }
         
         // Valid drop found - mark the entire drop region as used

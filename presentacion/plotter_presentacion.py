@@ -3,6 +3,15 @@ import numpy as np
 import matplotlib.patches as mpatches
 import os
 
+
+def sizes(plt):
+    plt.rcParams['font.size'] = 16
+    plt.rcParams['axes.labelsize'] = 16
+    plt.rcParams['axes.titlesize'] = 20
+    plt.rcParams['xtick.labelsize'] = 16
+    plt.rcParams['ytick.labelsize'] = 16
+    plt.rcParams['legend.fontsize'] = 18
+
 def leer_lvm(archivo, num_puntos=10000, inicio=0):
     """
     Lee un archivo .lvm y retorna los datos de tiempo, sensor1 y sensor2.
@@ -76,12 +85,7 @@ def grafico_tormenta_lvm(archivo_lvm, num_puntos=10000, inicio=0,
     
     # Configurar el estilo del gráfico para presentación
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 14
-    plt.rcParams['axes.labelsize'] = 16
-    plt.rcParams['axes.titlesize'] = 18
-    plt.rcParams['xtick.labelsize'] = 14
-    plt.rcParams['ytick.labelsize'] = 14
-    plt.rcParams['legend.fontsize'] = 14
+    sizes(plt)
     
     # Crear la figura
     fig, ax = plt.subplots(figsize=(14, 8))
@@ -419,12 +423,7 @@ def grafico_gota_buena_mala(archivo_good, archivo_bad, guardar_path_good=None, g
     
     # Configurar el estilo del gráfico para presentación
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 14
-    plt.rcParams['axes.labelsize'] = 16
-    plt.rcParams['axes.titlesize'] = 18
-    plt.rcParams['xtick.labelsize'] = 14
-    plt.rcParams['ytick.labelsize'] = 14
-    plt.rcParams['legend.fontsize'] = 14
+    sizes(plt)
     
     # Asegurar que el directorio existe
     base_dir = '/Users/uzielluduena/Thesis/new_def/presentacion/figures'
@@ -499,12 +498,7 @@ def grafico_dat(archivo_dat, guardar_path=None, titulo=None, mostrar=False,
     
     # Configurar el estilo del gráfico para presentación
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 14
-    plt.rcParams['axes.labelsize'] = 16
-    plt.rcParams['axes.titlesize'] = 18
-    plt.rcParams['xtick.labelsize'] = 14
-    plt.rcParams['ytick.labelsize'] = 14
-    plt.rcParams['legend.fontsize'] = 14
+    sizes(plt)
     
     # Crear la figura
     fig, ax = plt.subplots(figsize=(14, 8))
@@ -1340,7 +1334,7 @@ if __name__ == "__main__":
     
     # Archivo .lvm a leer (opcional)
     # archivo = '/Users/uzielluduena/Thesis/Tormentas/21-11-09-01-10-24.lvm'
-    # grafico_tormenta_lvm(archivo, num_puntos=10000, inicio=0, mostrar=True)
+    # grafico_tormenta_lvm(archivo, num_puntos=10000, inicio=0, mostrar=False)
     
     # Gráfico de todas las gotas desde drops_lvm_data.dat
     archivo_drops_lvm = '/Users/uzielluduena/Thesis/new_def/21-11-09-01-10-24/drops_lvm_data.dat'

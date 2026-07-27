@@ -51,9 +51,9 @@ Director: Rodolfo Guillermo Pereyra}
 
 \begin{frame}{Contexto}
   \begin{itemize}
-    \item En el \textbf{grupo de física de la atmósfera de FaMAF} se estudian fenómenos meteorológicos y climáticos
+    \item En el \textbf{grupo de física de la atmósfera de FaMAF} se estudian fenómenos relacionados con la microfísica y electrificación de las nubes
     \vspace{0.5cm}
-    \item Existe un \textbf{instrumento experimental} que mide la carga eléctrica de gotas de lluvia
+    \item Poseen un \textbf{instrumento experimental} que mide la carga eléctrica y velocidad terminal de caída de gotas de lluvia
     \vspace{0.5cm}
     \item El instrumento genera \textbf{grandes volúmenes de datos} que requieren procesamiento eficiente
   \end{itemize}
@@ -76,8 +76,8 @@ Director: Rodolfo Guillermo Pereyra}
     \item La distribución de tamaños de las gotas es clave para:
     \begin{itemize}
       \item Estimar precipitación
+      \item Cuantificar la electrificación de las nubes
       \item Modelos numéricos y radar meteorológico
-      \item Análisis de erosión y crecidas
     \end{itemize}
   \end{itemize}
   
@@ -96,23 +96,19 @@ Director: Rodolfo Guillermo Pereyra}
 
 \begin{frame}{Instrumento y adquisición de datos}
   \begin{columns}
-    \column{0.5\textwidth}
+    \column{0.7\textwidth}
     \centering
-    \includegraphics[width=0.9\textwidth]{../escrito/figures/instrumento_de_medicion.png}
+    \vspace*{-0.5cm}
+    \includegraphics[height=0.85\textheight,keepaspectratio]{../escrito/figures/instrumento_de_medicion.png}
+    \vspace*{-0.3cm}
     
     \column{0.5\textwidth}
     \textbf{Instrumento existente:}
     \begin{itemize}
+      \item Jaula de Faraday
       \item Anillo de inducción + placa de aluminio
       \item Amplificadores de corriente ($5 \cdot 10^8$ V/A)
-      \item Jaula de Faraday
-    \end{itemize}
-    
-    \vspace{0.5cm}
-    \textbf{Adquisición:}
-    \begin{itemize}
       \item 5 kHz por canal
-      \item Pérdida de 50ms/segundo
     \end{itemize}
   \end{columns}
   
@@ -130,7 +126,8 @@ Director: Rodolfo Guillermo Pereyra}
   \end{itemize}
   \vspace{0.2cm}
   \begin{center}
-  \includegraphics[width=0.65\textwidth]{../escrito/figures/corriente_gotas.png}
+  \includegraphics[width=0.65\textwidth]{./figures/corriente_gotas.png}
+  
   \end{center}
   \vspace{0.1cm}
   Denominamos `pulso' a la señal que forma parte de una gota.
@@ -186,8 +183,8 @@ Director: Rodolfo Guillermo Pereyra}
 \begin{frame}{Problemas y objetivos}
   \textbf{Problemas principales:}
   \begin{itemize}
-    \item \textbf{Es muy lento:} 6 horas para procesar una tormenta de 5 horas (100M datos)
-    \item \textbf{Consume mucha memoria:} obliga a procesar los datos de a partes
+    \item \textbf{Lleva mucho tiempo de ejecución:} 6 horas para procesar una tormenta de 5 horas (100M datos)
+    \item \textbf{Consume mucha memoria:} obliga a procesar los datos de a partes (10M)
     \item \textbf{Código monolítico:} Requiere entender todo el código para hacer modificaciones
   \end{itemize}
 
@@ -256,32 +253,8 @@ Director: Rodolfo Guillermo Pereyra}
   \begin{itemize}
     \item Por definición: $f(n) = O(10n) = O(n)$ (la constante se elimina)
     \item Pero, un algoritmo que hace 10 veces más operaciones requiere 10 veces más cómputo
-    \item Por lo tanto, es importante prestar atención a la magnitud de la constante de un algoritmo, para terminar de evaluar su desempeño en la práctica.
+    \item Por lo tanto, en algunas ocasiones es mejor contar la cantidad de operaciones que el algoritmo realiza, para tener una mejor idea de su desempeño en la práctica.
   \end{itemize}
-\end{frame}
-
-\begin{frame}{Array (Arreglo)}
-  \begin{center}
-  \includegraphics[width=0.7\textwidth]{figures/array.png}
-  \end{center}
-  
-  \vspace{0.3cm}
-  \textbf{Características:}
-  \begin{itemize}
-    \item Lista de elementos en espacio contiguo de memoria
-  \end{itemize}
-  
-  \vspace{0.2cm}
-  \textbf{Operaciones:}
-  \begin{itemize}
-    \item \texttt{acceso[i]}: $O(1)$
-  \end{itemize}
-  
-  \note{
-    Un array, o arreglo, es un espacio contiguo de memoria que permite acceso directo a cualquier elemento mediante su índice. Esta estructura es fundamental porque permite acceso directo a cualquier elemento en tiempo constante O(1), simplemente calculando la posición en memoria basándose en el índice.
-    
-    Las operaciones principales son acceso y lectura por índice, ambas en tiempo constante O(1). Un ejemplo cotidiano es una lista de supermercado, donde puedes acceder directamente a cualquier elemento de la lista sabiendo su posición.
-  }
 \end{frame}
 
 \begin{frame}{Queue (Cola)}
@@ -345,7 +318,7 @@ Director: Rodolfo Guillermo Pereyra}
 \section{Análisis del código existente}
 
 \begin{frame}{Lectura de datos}
-  \textbf{Formato de entrada:} archivo `.lvm' con 3 columnas
+  \textbf{Formato de entrada:} archivo con 3 columnas
   
   \vspace{0.5cm}
   \centering
@@ -390,20 +363,21 @@ Director: Rodolfo Guillermo Pereyra}
     \includegraphics[width=0.7\textwidth]{./figures/remocion_offset.png}
     \end{center}
     \vspace{0.2cm}
-    La implementación actual tiene complejidad $O(10002n) = O(n)$
+    La implementación actual realiza $10002$ operaciones para calcular cada promedio.
 \end{frame}
 
 \begin{frame}{Detección de pulsos}
   \textbf{Búsqueda por umbrales:}
   \begin{itemize}
-    \item 1000 umbrales desde 2.00 hasta 0.02V
-    \item Pares de puntos consecutivos que superen el umbral en cada señal, con separación máxima de 100 puntos entre señales
+    \item 1000 (\texttt{U}) umbrales desde 2.00 hasta 0.02V
+    \item Pares de puntos consecutivos que superen el umbral en cada señal, con separación máxima de 100 (\texttt{NN}) puntos entre señales
   \end{itemize}
   
   \begin{center}
   \includegraphics[width=0.6\textwidth]{../escrito/figures/sensores_gota.png}
   \end{center}
-  En el peor caso, el algoritmo tiene complejidad $O(1000 \cdot 100 \cdot n) = O(n)$
+  \vspace{-0.5cm}
+  En el peor caso, el algoritmo tiene complejidad $O(U \cdot NN \cdot n)$. Aproximadamente, se realizan en el peor caso $1000 \cdot 100 \cdot n$ operaciones. 
   
   \note{
     El segundo programa implementa un sistema de umbrales que varía dinámicamente desde un valor superior de 2.00 hasta uno inferior de 0.02 a lo largo de 1000 pasos. Esta variación permite detectar pulsos de diferentes amplitudes.
@@ -416,15 +390,15 @@ Director: Rodolfo Guillermo Pereyra}
 
 \begin{frame}{Delimitación de pulsos}
   \centering
-  \includegraphics[width=0.5\textwidth]{../escrito/figures/analisis_gota.png}
+  \includegraphics[width=1\textwidth]{../escrito/figures/analisis_gota.png}
   
-  \vspace{0.3cm}
-  \textbf{Puntos relevantes:}
-  \begin{itemize}
-    \item \textbf{u1, u2:} Inicio de cada señal (retrocediendo desde c1, c2 hasta anulación)
-    \item \textbf{p1:} Punto medio del anillo (avanzando desde c1 hasta anulación)
-    \item \textbf{p2:} Punto de quiebre de la placa (análisis de la integral)
-  \end{itemize}
+  % \vspace{0.3cm}
+  % \textbf{Puntos relevantes:}
+  % \begin{itemize}
+  %   \item \textbf{u1, u2:} Inicio de cada señal (retrocediendo desde c1, c2 hasta anulación)
+  %   \item \textbf{p1:} Punto medio del anillo (avanzando desde c1 hasta anulación)
+  %   \item \textbf{p2:} Punto de quiebre de la placa (análisis de la integral)
+  % \end{itemize}
   
   \vspace{0.2cm}
   Ancho máximo del pulso: 400 puntos
@@ -596,7 +570,32 @@ Director: Rodolfo Guillermo Pereyra}
   }
 \end{frame}
 
-\section{Estructuras de datos y algoritmos optimizados}
+\section{Mejoras aplicadas en el sistema}
+
+\begin{frame}{Nuevo flujo de trabajo}
+  \begin{center}
+    \includegraphics[width=0.8\textwidth]{figures/diagrama_nuevo.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Mejora en el algoritmo de rellenado de huecos}
+  En vez de interpolar entre los puntos adyacentes al hueco, se interpolan entre los promedios de los 2500 puntos anteriores y posteriores al hueco.
+  \begin{center}
+    \includegraphics[width=0.7\textwidth]{figures/mejora_rellenado_huecos.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Optimización en el algoritmo de remoción de offset}
+  \textbf{Algoritmo original:}
+  \begin{itemize}
+    \item Para cada punto: suma de 5001 valores y división en cada punto
+    \item Complejidad: $O(n)$ con constante muy alta
+  \end{itemize}
+
+  \vspace{0.5cm}
+
+  Para reducir la constante, se utiliza una tecnica de ventana deslizante.
+\end{frame}
 
 \begin{frame}{Algoritmos de ventana deslizante}
   \textbf{Concepto:}
@@ -647,7 +646,7 @@ Director: Rodolfo Guillermo Pereyra}
   
   \vspace{0.3cm}
   \centering
-  \textcolor{red}{\textbf{Complejidad: $O(n)$ con constante muy baja}}
+  \textcolor{red}{\textbf{Reducción de $\sim 3300$ veces en operaciones por punto}}
   
   \note{
     Una vez entendido el principio de la ventana deslizante, podemos aplicarlo al problema específico de cálculo del promedio móvil utilizado en este trabajo para remover el offset de la señal.
@@ -660,6 +659,36 @@ Director: Rodolfo Guillermo Pereyra}
   }
 \end{frame}
 
+\begin{frame}{Cambios en la detección de pulsos - Parte 1}
+  Aprovechar que los pulsos miden máximo 400 puntos
+  \begin{center}
+    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_0.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Cambios en la detección de pulsos - Parte 2}
+  Un pulso puede quedar en el medio si buscamos en solo los primeros 400 puntos
+  \begin{center}
+    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_1.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Cambios en la detección de pulsos - Parte 3}
+  Buscamos el punto crítico del sensor 1 entre los primeros 400 puntos, pero permitimos que el punto crítico del sensor 2 esté en la siguiente ventana
+  \begin{center}
+    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_2.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Cambios en la detección de pulsos - Parte 4}
+  \begin{center}
+    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_3.png}
+  \end{center}
+
+  \vspace{0.3cm}
+  \centering
+  \textcolor{red}{¿Cómo hacemos para encontrar \texttt{c2} rápidamente para cada \texttt{c1}?}
+\end{frame}
 
 \begin{frame}{MinQueue}
   \textbf{¿Qué resuelve?}
@@ -768,7 +797,7 @@ Director: Rodolfo Guillermo Pereyra}
   }
 \end{frame}
 
-\begin{frame}{Extensión a MaxQueue y MaxMinQueue}
+\begin{frame}{Extensión a MaxQueue y MinMaxQueue}
   \textbf{MaxQueue:}
   \begin{itemize}
     \item Mantener deque en orden \textbf{decreciente}
@@ -776,7 +805,7 @@ Director: Rodolfo Guillermo Pereyra}
   \end{itemize}
   
   \vspace{0.5cm}
-  \textbf{MaxMinQueue:}
+  \textbf{MinMaxQueue:}
   \begin{itemize}
     \item Dos deques auxiliares independientes:
     \begin{itemize}
@@ -794,87 +823,6 @@ Director: Rodolfo Guillermo Pereyra}
     
     Esta estructura es muy útil cuando necesitamos tanto el mínimo como el máximo de una ventana deslizante, como en nuestro algoritmo de detección de pulsos.
   }
-\end{frame}
-
-\section{Mejoras aplicadas en el sistema}
-
-\begin{frame}{Arquitectura del nuevo sistema}
-  \textbf{Refactorización en C++:}
-  \begin{itemize}
-    \item La \textbf{stdlib} es bastante completa para implementar todas las estructuras y algoritmos necesarios
-    \item Permite implementar eficientemente: ventanas deslizantes, MaxMinQueue, etc
-  \end{itemize}
-  
-  \textbf{Automatización:}
-  \begin{itemize}
-    \item Script en \textbf{Python} para automatizar todo el pipeline de procesamiento
-    \item Ejecución con un único comando
-  \end{itemize}
-  
-  \textbf{Post-análisis:}
-  \begin{itemize}
-    \item Script en \textbf{Fortran} breve que muestra un ejemplo de post-análisis posible sobre los datos extraídos
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Nuevo flujo de trabajo}
-  \begin{center}
-    \includegraphics[width=0.8\textwidth]{figures/diagrama_nuevo.png}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Mejora en el algoritmo de rellenado de huecos}
-  En vez de interpolar entre los puntos adyacentes al hueco, se interpolan entre los promedios de los 2500 puntos anteriores y posteriores al hueco.
-  \begin{center}
-    \includegraphics[width=0.7\textwidth]{figures/mejora_rellenado_huecos.png}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Optimización en el algoritmo de remoción de offset}
-  \textbf{Algoritmo original:}
-  \begin{itemize}
-    \item Para cada punto: suma de 5001 valores y división
-    \item Complejidad: $O(10002n) = O(n)$ con constante muy alta
-  \end{itemize}
-  
-  \vspace{0.5cm}
-  \textbf{Optimización aplicada:}
-  \begin{itemize}
-    \item Uso de \textbf{ventana deslizante}
-    \item Reducción de \textbf{10002 operaciones} a solo \textbf{3 operaciones} por punto
-    \item Misma complejidad: $O(n)$, pero con constante mucho menor
-  \end{itemize}
-  
-  \vspace{0.3cm}
-  \centering
-  \textcolor{red}{\textbf{Reducción de $\sim 3300$ veces en operaciones por punto}}
-\end{frame}
-
-\begin{frame}{Cambios en la detección de pulsos - Parte 1}
-  Aprovechar que los pulsos miden máximo 400 puntos
-  \begin{center}
-    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_0.png}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Cambios en la detección de pulsos - Parte 2}
-  Un pulso puede quedar en el medio si buscamos en solo los primeros 400 puntos
-  \begin{center}
-    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_1.png}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Cambios en la detección de pulsos - Parte 3}
-  Buscamos el punto crítico del sensor 1 entre los primeros 400 puntos, pero permitimos que el punto crítico del sensor 2 esté en la siguiente ventana
-  \begin{center}
-    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_2.png}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Cambios en la detección de pulsos - Parte 4}
-  \begin{center}
-    \includegraphics[width=0.9\textwidth]{figures/mejora_busqueda_3.png}
-  \end{center}
 \end{frame}
 
 \begin{frame}{Cambios en la detección de pulsos - Parte 5}
@@ -943,7 +891,6 @@ Director: Rodolfo Guillermo Pereyra}
   \textbf{Configuración de compilación:}
   \begin{itemize}
     \item C++: \texttt{-std=c++17 -O3}
-    \item Fortran: \texttt{-O2}
   \end{itemize}
   \vspace{0.5cm}
   \begin{itemize}
@@ -952,30 +899,12 @@ Director: Rodolfo Guillermo Pereyra}
     \item Detección de pulsos aumenta 1--5\% según tormenta.
   \end{itemize}
 
+
 \vspace{0.5cm}
 \begin{center}
   \textcolor{red}{\textbf{7200\% de mejora en tiempo de procesamiento}}
 \end{center}
 \vspace{0.3cm}
-\end{frame}
-
-\begin{frame}{Validación cualitativa}
-  \begin{center}
-    \includegraphics[width=0.6\textwidth]{../escrito/figures/calidad_detecciones.png}
-  \end{center}
-  \textbf{Resultados:}
-  \begin{itemize}
-    \item El algoritmo mejorado obtiene \textbf{mejor calidad} de gotas que el original
-    \item Las gotas extras detectadas tienen en general un \textbf{buen puntaje de evaluación}
-  \end{itemize}
-  
-  \note{
-    Además de la mejora cuantitativa en la cantidad de gotas detectadas, se observó una mejora cualitativa en la calidad de las detecciones.
-    
-    Si observamos la proporción acumulada de la evaluación de las gotas obtenidas, vemos que el nuevo sistema obtiene, aunque por un margen pequeño, mejor calidad de gotas que el sistema original. Esto nos dice que las gotas extras detectadas tienen en general un buen puntaje de evaluación.
-    
-    La curva azul del algoritmo mejorado está consistentemente a la izquierda de la curva verde del algoritmo original, lo que significa que para cualquier proporción acumulada, el algoritmo mejorado tiene valores de evaluación más bajos, y recordemos que valores más bajos de evaluación significan mejor calidad.
-  }
 \end{frame}
 
 \begin{frame}{Posibles mejoras}

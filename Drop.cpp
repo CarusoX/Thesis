@@ -175,12 +175,22 @@ int Drop::satisfiesBasicFilters()
     // Check minimum charge threshold for dish sensor
     if (std::abs(this->q2) < MINIMUM_CHARGE)
     {
+        std::ofstream file("drops_falla_carga.dat", std::ios::trunc);
+        file << std::fixed << std::setprecision(6);
+        for (int i = 0; i < this->size(); ++i) {
+            file << this->time[i] << "\t" << this->sensor1[i] << "\t" << this->sensor2[i] << "\n";
+        }
         return this->valid = 0;
     }
     
     // Check minimum charge threshold for ring sensor
     if (std::abs(this->q1) < MINIMUM_CHARGE)
     {
+        std::ofstream file("drops_falla_carga.dat", std::ios::trunc);
+        file << std::fixed << std::setprecision(6);
+        for (int i = 0; i < this->size(); ++i) {
+            file << this->time[i] << "\t" << this->sensor1[i] << "\t" << this->sensor2[i] << "\n";
+        }
         return this->valid = 0;
     }
     
@@ -188,16 +198,31 @@ int Drop::satisfiesBasicFilters()
     // This corresponds to a maximum velocity of 11.4 m/s
     if (this->p1 > this->p2 - NN / 4)
     {
+        std::ofstream file("drops_falla_velocidad.dat", std::ios::trunc);
+        file << std::fixed << std::setprecision(6);
+        for (int i = 0; i < this->size(); ++i) {
+            file << this->time[i] << "\t" << this->sensor1[i] << "\t" << this->sensor2[i] << "\n";
+        }
         return this->valid = 0;
     }
 
     // Check charge polarity consistency - charges must have same sign
     if (this->q1 > 0 && this->q2 < 0)
     {
+        std::ofstream file("drops_falla_polaridad.dat", std::ios::trunc);
+        file << std::fixed << std::setprecision(6);
+        for (int i = 0; i < this->size(); ++i) {
+            file << this->time[i] << "\t" << this->sensor1[i] << "\t" << this->sensor2[i] << "\n";
+        }
         return this->valid = 0;
     }
     if (this->q1 < 0 && this->q2 > 0)
     {
+        std::ofstream file("drops_falla_polaridad.dat", std::ios::trunc);
+        file << std::fixed << std::setprecision(6);
+        for (int i = 0; i < this->size(); ++i) {
+            file << this->time[i] << "\t" << this->sensor1[i] << "\t" << this->sensor2[i] << "\n";
+        }
         return this->valid = 0;
     }
 

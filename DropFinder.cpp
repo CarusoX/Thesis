@@ -94,6 +94,36 @@ Drop DropFinder::findDrop(const LVM &lvm)
     drop.u1 = 0; // Reset to 0 since we trimmed from the beginning
     drop.computeStats(); // Calculate all drop statistics
 
+    // Dump to file at most 10 drops. Dump the entire lvm (time, sensor1, sensor2 cols)
+    // Only write drops where c1 is in the first half and c2 is in the second half
+    static int dropCounter = 0;
+    if (dropCounter < 10)
+    {
+        size_t lvmSize = lvm.size();
+        size_t halfSize = lvmSize / 2;
+        
+        // Check if c1 is in the first half and c2 is in the second half
+        bool u1InFirst100 = drop.u1 >= 0 && drop.u1 < 100;
+
+        if (u1InFirst100 && drop.penalty() < 10)
+        {
+            std::ofstream file("drops_lvm_data.dat", std::ios::app);
+            file << std::fixed << std::setprecision(6);
+            if (file.is_open())
+            {
+                // Write all lvm data (time, sensor1, sensor2 columns)
+                for (const auto &row : lvm)
+                {
+                    file << row.time << " " << row.sensor1 << " " << row.sensor2 << "\n";
+                }
+                // Add separator between drops
+                file << "---\n";
+                file.close();
+                dropCounter++;
+            }
+        }
+    }
+
     return drop;
 }
 

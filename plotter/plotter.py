@@ -2,6 +2,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import matplotlib.patches as mpatches
 
+def sizes(plt):
+    plt.rcParams['font.size'] = 16
+    plt.rcParams['axes.labelsize'] = 16
+    plt.rcParams['axes.titlesize'] = 20
+    plt.rcParams['xtick.labelsize'] = 16
+    plt.rcParams['ytick.labelsize'] = 16
+    plt.rcParams['legend.fontsize'] = 18
+
 def grafico_complejidades():
     """
     Genera un gráfico con las complejidades algorítmicas mencionadas en la tesis.
@@ -9,12 +17,7 @@ def grafico_complejidades():
     """
     # Configurar el estilo del gráfico
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 12
-    plt.rcParams['axes.labelsize'] = 14
-    plt.rcParams['axes.titlesize'] = 16
-    plt.rcParams['xtick.labelsize'] = 12
-    plt.rcParams['ytick.labelsize'] = 12
-    plt.rcParams['legend.fontsize'] = 12
+    sizes(plt)
     
     # Definir el rango de n
     n = np.linspace(1, 1000, 10000)
@@ -82,12 +85,7 @@ def grafico_sensores_gota():
     
     # Configurar el estilo del gráfico
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 12
-    plt.rcParams['axes.labelsize'] = 14
-    plt.rcParams['axes.titlesize'] = 16
-    plt.rcParams['xtick.labelsize'] = 12
-    plt.rcParams['ytick.labelsize'] = 12
-    plt.rcParams['legend.fontsize'] = 12
+    sizes(plt)
     
     # Crear la figura
     fig, ax = plt.subplots(figsize=(14, 8))
@@ -101,10 +99,10 @@ def grafico_sensores_gota():
     max_consecutive_sensor2 = np.max(np.minimum(sensor2[:-1], sensor2[1:]))
     
     # Dibujar líneas horizontales en los picos (máximo entre pares consecutivos)
-    ax.axhline(y=max_consecutive_sensor1, color='blue', linestyle='--', linewidth=2, 
-               alpha=0.7, label=f'Max Consecutivo Sensor 1: {max_consecutive_sensor1:.4f}')
-    ax.axhline(y=max_consecutive_sensor2, color='red', linestyle='--', linewidth=2, 
-               alpha=0.7, label=f'Max Consecutivo Sensor 2: {max_consecutive_sensor2:.4f}')
+    # ax.axhline(y=max_consecutive_sensor1, color='blue', linestyle='--', linewidth=2, 
+    #            alpha=0.7, label=f'Max Consecutivo Sensor 1: {max_consecutive_sensor1:.4f}')
+    # ax.axhline(y=max_consecutive_sensor2, color='red', linestyle='--', linewidth=2, 
+    #            alpha=0.7, label=f'Max Consecutivo Sensor 2: {max_consecutive_sensor2:.4f}')
     
     # Agregar líneas de umbrales (basado en la función del código Fortran)
     c1 = 2.00  # umbral superior
@@ -113,12 +111,12 @@ def grafico_sensores_gota():
     ps = 1000  # pasos
     
     # Calcular algunos umbrales intermedios
-    k_values = [25, 50, 100, ps//4, ps//2, 3*ps//4, ps]
+    k_values = [25, 50, 75]
     umbral_color = 'gray'
     
     for i, k in enumerate(k_values):
         umbral = ((1.0 - 1.0/k)**c3 * (c2 - c1)) / ((1.0 - 1.0/ps)**c3) + c1
-        if k == 100:  # Destacar el umbral que encuentra el pulso
+        if i == len(k_values) - 1:  # Destacar el umbral que encuentra el pulso
             ax.axhline(y=umbral, color='orange', linestyle='-', linewidth=3, 
                        alpha=0.8, label=f'Umbral k={k} (encuentra pulso): {umbral:.3f}')
         else:
@@ -150,7 +148,7 @@ def grafico_sensores_gota():
     ax.grid(True, alpha=0.3, linestyle='--')
     
     # Configurar la leyenda
-    ax.legend(loc='upper right', frameon=True, fancybox=True, shadow=True)
+    ax.legend(loc='lower left', frameon=True, fancybox=True, shadow=True)
     
     # Ajustar el layout
     plt.tight_layout()
@@ -194,12 +192,7 @@ def grafico_gota_analisis():
     
     # Configurar el estilo del gráfico
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 12
-    plt.rcParams['axes.labelsize'] = 14
-    plt.rcParams['axes.titlesize'] = 16
-    plt.rcParams['xtick.labelsize'] = 12
-    plt.rcParams['ytick.labelsize'] = 12
-    plt.rcParams['legend.fontsize'] = 12
+    sizes(plt)
     
     # Crear la figura
     fig, ax = plt.subplots(figsize=(14, 8))
@@ -230,26 +223,26 @@ def grafico_gota_analisis():
     
     # p1: punto medio de la señal 1 (ajustar manualmente - usando el máximo por ahora)
     p1_idx = np.argmax(sensor1)
-    p1_time = time[31]
+    p1_time = time[104]
     
     # p2: quiebre de la integral (ajustar manualmente - usando cambio máximo en integral por ahora)
     integral_diff = np.diff(integral_sensor1)
     p2_idx = np.argmax(np.abs(integral_diff)) + 1  # +1 porque diff reduce el tamaño
-    p2_time = time[67]
+    p2_time = time[157]
     
     # Dibujar líneas verticales
     ax.axvline(x=c1_time, color='blue', linestyle='--', linewidth=2, 
-               alpha=0.8, label=f'c1 (max consecutivo sensor1): {c1_time:.6f}s')
+               alpha=0.8, label=f'c1')
     ax.axvline(x=c2_time, color='red', linestyle='--', linewidth=2, 
-               alpha=0.8, label=f'c2 (max consecutivo sensor2): {c2_time:.6f}s')
-    ax.axvline(x=u1_time, color='green', linestyle=':', linewidth=2, 
-               alpha=0.8, label=f'u1 (inicio pulso sensor1): {u1_time:.6f}s')
-    ax.axvline(x=u2_time, color='orange', linestyle=':', linewidth=2, 
-               alpha=0.8, label=f'u2 (sensor2 >= 0): {u2_time:.6f}s')
-    ax.axvline(x=p1_time, color='purple', linestyle='-', linewidth=2, 
-               alpha=0.8, label=f'p1 (punto medio señal1): {p1_time:.6f}s')
-    ax.axvline(x=p2_time, color='brown', linestyle='-', linewidth=2, 
-               alpha=0.8, label=f'p2 (quiebre integral): {p2_time:.6f}s')
+               alpha=0.8, label=f'c2')
+    ax.axvline(x=u1_time, color='green', linestyle='--', linewidth=2, 
+               alpha=0.8, label=f'u1 (inicio pulso)')
+    ax.axvline(x=u2_time, color='orange', linestyle='--', linewidth=2, 
+               alpha=0.8, label=f'u2 (sensor2 < 0)')
+    ax.axvline(x=p1_time, color='purple', linestyle='--', linewidth=2, 
+               alpha=0.8, label=f'p1 (punto medio sensor1)')
+    ax.axvline(x=p2_time, color='brown', linestyle='--', linewidth=2, 
+               alpha=0.8, label=f'p2 (choque con placa)')
     
     # Configurar el gráfico
     ax.set_xlabel('Tiempo (s)', fontweight='bold')
@@ -298,12 +291,7 @@ def grafico_calculo_carga():
     
     # Configurar el estilo del gráfico
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 12
-    plt.rcParams['axes.labelsize'] = 14
-    plt.rcParams['axes.titlesize'] = 16
-    plt.rcParams['xtick.labelsize'] = 12
-    plt.rcParams['ytick.labelsize'] = 12
-    plt.rcParams['legend.fontsize'] = 12
+    sizes(plt)
     
     # Crear subplots
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14, 10))
@@ -323,31 +311,28 @@ def grafico_calculo_carga():
     ax2.set_ylabel('Carga Eléctrica (pC)', fontweight='bold')
     ax2.set_title('Cálculo de Carga Eléctrica mediante Integración', fontweight='bold', pad=20)
     ax2.grid(True, alpha=0.3, linestyle='--')
-    ax2.legend(loc='upper right', frameon=True, fancybox=True, shadow=True)
     
     # Marcar p1 y p2
-    p1_time = time[31]
-    p2_time = time[67]
-    
+    p1_time = time[104]
+    p2_time = time[157]
+
+    # Agregar anotaciones de los valores de carga
+    q1 = integral_sensor1[104] * 2/5
+    q2 = integral_sensor2[157] * 2/5
+
     # Marcar líneas verticales para p1 y p2
     ax2.axvline(x=p1_time, color='purple', linestyle='-', linewidth=2,
-                alpha=0.8, label=f'p1 (punto medio señal1): {p1_time:.6f}s')
+                alpha=0.8, label=f'p1: {q1:.2f} pC')
     ax2.axvline(x=p2_time, color='brown', linestyle='-', linewidth=2,
-                alpha=0.8, label=f'p2 (quiebre integral): {p2_time:.6f}s')
+                alpha=0.8, label=f'p2: {q2:.2f} pC')
     
-    # Agregar anotaciones de los valores de carga
-    q1 = integral_sensor1[31] * 2/5
-    q2 = integral_sensor2[67] * 2/5
     
-    ax2.annotate(f'q1 = {q1:.2f} pC\n(∫sensor1 × 2/5)', 
-                xy=(p1_time, integral_sensor1[31]),
-                xytext=(10, 10), textcoords='offset points',
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="lightblue", alpha=0.7))
-                
-    ax2.annotate(f'q2 = {q2:.2f} pC\n(∫sensor2 × 2/5)', 
-                xy=(p2_time, integral_sensor2[67]),
-                xytext=(10, 30), textcoords='offset points',
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="lightcoral", alpha=0.7))
+    # # En vez de anotaciones, agregamos los valores de q1 y q2 a la leyenda del gráfico
+    # carga1_line, = ax2.plot([], [], label=f'q1 = {q1:.2f} pC (∫sensor1 × 2/5)', color='blue', alpha=0)
+    # carga2_line, = ax2.plot([], [], label=f'q2 = {q2:.2f} pC (∫sensor2 × 2/5)', color='red', alpha=0)
+
+    ax2.legend(loc='lower left', frameon=True, fancybox=True, shadow=True)
+
     
     # Ajustar el layout
     plt.tight_layout()
@@ -375,8 +360,8 @@ def grafico_calculo_velocidad():
     sensor1 = data[:, 2]
     sensor2 = data[:, 3]
 
-    p1 = 31
-    p2 = 67
+    p1 = 104
+    p2 = 157
     
     # Encontrar los picos de cada sensor
     max_idx_sensor1 = np.argmax(sensor1)
@@ -391,12 +376,7 @@ def grafico_calculo_velocidad():
     
     # Configurar el estilo del gráfico
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 12
-    plt.rcParams['axes.labelsize'] = 14
-    plt.rcParams['axes.titlesize'] = 16
-    plt.rcParams['xtick.labelsize'] = 12
-    plt.rcParams['ytick.labelsize'] = 12
-    plt.rcParams['legend.fontsize'] = 12
+    sizes(plt)
     
     # Crear la figura
     fig, ax = plt.subplots(figsize=(14, 8))
@@ -407,18 +387,18 @@ def grafico_calculo_velocidad():
     
     # Marcar los picos
     ax.axvline(x=p1_time, color='blue', linestyle='--', linewidth=2, 
-               alpha=0.7, label=f'Pico Anillo: {p1_time:.6f}s')
+               alpha=0.7, label=f'p1')
     ax.axvline(x=p2_time, color='red', linestyle='--', linewidth=2, 
-               alpha=0.7, label=f'Pico Placa: {p2_time:.6f}s')
+               alpha=0.7, label=f'p2')
     
     # Agregar anotación de la velocidad
     mid_time = (p1_time + p2_time) / 2
-    ax.annotate(f'Velocidad = d/Δt\n= {separacion:.3f}m / {tiempo_vuelo:.6f}s\n= {velocidad:.2f} m/s', 
+    ax.annotate(f'Velocidad =\n{separacion:.3f}m / {tiempo_vuelo:.3f}s=\n {velocidad:.2f} m/s', 
                 xy=(mid_time, max(np.max(sensor1), np.max(sensor2)) * 0.8),
                 xytext=(mid_time, max(np.max(sensor1), np.max(sensor2)) * 0.9),
                 arrowprops=dict(arrowstyle='<->', color='black', lw=3, 
                                mutation_scale=20, shrinkA=0, shrinkB=0),
-                fontsize=12, ha='center', fontweight='bold',
+                fontsize=16, ha='center', fontweight='bold',
                 bbox=dict(boxstyle="round,pad=0.4", facecolor="yellow", alpha=0.8))
     
     # Agregar diagrama esquemático
@@ -472,12 +452,7 @@ def grafico_relacion_velocidad_diametro():
     
     # Configurar el estilo del gráfico
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 12
-    plt.rcParams['axes.labelsize'] = 14
-    plt.rcParams['axes.titlesize'] = 16
-    plt.rcParams['xtick.labelsize'] = 12
-    plt.rcParams['ytick.labelsize'] = 12
-    plt.rcParams['legend.fontsize'] = 12
+    sizes(plt)
     
     # Crear la figura
     fig, ax = plt.subplots(figsize=(12, 8))
@@ -501,16 +476,16 @@ def grafico_relacion_velocidad_diametro():
     # Agregar anotaciones
     ax.annotate('Velocidad baja:\nGotas pequeñas', 
                 xy=(min(velocidades)+0.1, min(diametros)+0.1), 
-                xytext=(min(velocidades)+0.5, min(diametros)+0.5),
-                arrowprops=dict(arrowstyle='->', color='red', alpha=0.7),
-                fontsize=10, color='red', fontweight='bold',
+                xytext=(min(velocidades)+0.5, min(diametros)+2),
+                arrowprops=dict(arrowstyle='->', color='red', alpha=0.7, lw=3),
+                fontsize=16, color='red', fontweight='bold',
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
     
     ax.annotate('Velocidad alta:\nGotas grandes', 
                 xy=(max(velocidades)-0.1, max(diametros)-0.1),
-                xytext=(max(velocidades)-1, max(diametros)-0.5),
-                arrowprops=dict(arrowstyle='->', color='red', alpha=0.7),
-                fontsize=10, color='red', fontweight='bold',
+                xytext=(max(velocidades)-3, max(diametros)-0.5),
+                arrowprops=dict(arrowstyle='->', color='red', alpha=0.7, lw=3),
+                fontsize=16, color='red', fontweight='bold',
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
     
     # Ajustar el layout
@@ -1037,12 +1012,12 @@ def grafico_interpolacion_puntual():
     """
     # Configurar el estilo del gráfico
     plt.style.use('seaborn-v0_8')
-    plt.rcParams['font.size'] = 12
-    plt.rcParams['axes.labelsize'] = 14
-    plt.rcParams['axes.titlesize'] = 16
-    plt.rcParams['xtick.labelsize'] = 12
-    plt.rcParams['ytick.labelsize'] = 12
-    plt.rcParams['legend.fontsize'] = 12
+    plt.rcParams['font.size'] = 16
+    plt.rcParams['axes.labelsize'] = 16
+    plt.rcParams['axes.titlesize'] = 20
+    plt.rcParams['xtick.labelsize'] = 16
+    plt.rcParams['ytick.labelsize'] = 16
+    plt.rcParams['legend.fontsize'] = 18
     
     # Crear datos sintéticos para demostrar el concepto
     np.random.seed(42)
@@ -1084,16 +1059,16 @@ def grafico_interpolacion_puntual():
     ax.plot(x[gap_start-1], left_value, 'ro', markersize=10, label=f'Valor izquierdo: {left_value:.1f}')
     ax.plot(x[gap_end], right_value, 'ro', markersize=10, label=f'Valor derecho: {right_value:.1f}')
     
-    # Marcar puntos del medio del hueco (punto medio y algunos puntos intermedios)
-    mid_idx = (gap_start + gap_end) // 2
-    mid_value = signal_puntual[mid_idx]
-    ax.plot(x[mid_idx], mid_value, 'rs', markersize=10, label=f'Punto medio: {mid_value:.1f}')
+    # # Marcar puntos del medio del hueco (punto medio y algunos puntos intermedios)
+    # mid_idx = (gap_start + gap_end) // 2
+    # mid_value = signal_puntual[mid_idx]
+    # ax.plot(x[mid_idx], mid_value, 'rs', markersize=10, label=f'Punto medio: {mid_value:.1f}')
     
-    # Marcar algunos puntos adicionales dentro del hueco para mayor claridad
-    quarter1_idx = gap_start + (gap_end - gap_start) // 4
-    quarter3_idx = gap_start + 3 * (gap_end - gap_start) // 4
-    ax.plot(x[quarter1_idx], signal_puntual[quarter1_idx], 'rs', markersize=8, alpha=0.7)
-    ax.plot(x[quarter3_idx], signal_puntual[quarter3_idx], 'rs', markersize=8, alpha=0.7)
+    # # Marcar algunos puntos adicionales dentro del hueco para mayor claridad
+    # quarter1_idx = gap_start + (gap_end - gap_start) // 4
+    # quarter3_idx = gap_start + 3 * (gap_end - gap_start) // 4
+    # ax.plot(x[quarter1_idx], signal_puntual[quarter1_idx], 'rs', markersize=8, alpha=0.7)
+    # ax.plot(x[quarter3_idx], signal_puntual[quarter3_idx], 'rs', markersize=8, alpha=0.7)
     
     # Marcar el hueco rellenado
     ax.axvspan(x[gap_start], x[gap_end-1], alpha=0.3, color='red', label='Hueco rellenado')
@@ -1119,12 +1094,12 @@ def grafico_interpolacion_puntual():
     print(f"Valores usados para interpolación: izquierdo={left_value:.1f}, derecho={right_value:.1f}")
 
 if __name__ == "__main__":
-    grafico_complejidades()
+    # grafico_complejidades()
     # grafico_sensores_gota()
     # grafico_gota_analisis()
     # grafico_calculo_carga()
     # grafico_calculo_velocidad()
-    # grafico_relacion_velocidad_diametro()
+    grafico_relacion_velocidad_diametro()
     # grafico_comparacion_modelos()
     # grafico_sliding_window()
     # grafico_rellenado_huecos()
